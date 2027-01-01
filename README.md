@@ -65,3 +65,69 @@ Build a question-answering agent that analyzes one retail Delta gold table. The 
 - Read-only enforcement prevents write statements.
 - Metrics follow the documented definitions.
 - Unsupported questions return a clear limitation instead of guessing.
+
+## AI-Assisted Step-by-Step Build
+
+### 1. Document the gold table
+
+Ask the AI to draft table and column descriptions from the actual schema. Include the table grain and which columns are identifiers, dimensions, or measures.
+
+Verify every description against the Delta table.
+
+### 2. Create the metric dictionary
+
+Ask for metric definitions containing name, formula, source columns, filters, grain, and exclusions. A human must approve all business definitions.
+
+Store the dictionary in `docs/metric_definitions.md`.
+
+### 3. Configure read-only access
+
+Ask for a least-privilege database identity that can only read the gold table. Deny write operations at the credential and database policy level.
+
+Never use a broad admin credential for the agent.
+
+### 4. Restrict SQL generation
+
+Ask the AI to implement a parser or allow-list that accepts only `SELECT` statements and approved table references.
+
+Explicitly reject multiple statements, comments that alter parsing, and write or administrative keywords.
+
+### 5. Add parameterization
+
+Ask for parameter binding for dates, stores, products, and limits. Avoid string concatenation of user input.
+
+Test SQL injection-like input as a normal security case.
+
+### 6. Add metric-aware prompting
+
+Ask for a prompt that provides the metric dictionary and table grain. The prompt should require the agent to use documented formulas and return an explanation.
+
+Do not let the agent invent metric formulas.
+
+### 7. Validate generated SQL
+
+Ask the AI to add SQL validation before execution and to confirm that aggregation, grouping, and table references match the requested question.
+
+Human review should inspect representative generated queries.
+
+### 8. Format answers
+
+Ask for concise answer formatting with the metric result, time period, filters, and calculation explanation.
+
+Include a warning when the question is ambiguous.
+
+### 9. Build audit logging
+
+Ask for a log record containing prompt, generated SQL, sanitized parameters, execution timestamp, duration, row count, and status.
+
+Do not log credentials or unnecessary personal data.
+
+### 10. Test normal and blocked cases
+
+Ask for tests covering totals, rankings, date filters, missing data, unsupported metrics, write attempts, and injection-style prompts.
+
+Confirm all write attempts are blocked and logged.
+
+### 11. Final security and metric review
+
+Ask the AI to produce a checklist for read-only enforcement and metric drift. Complete a manual review with a senior or domain reviewer before sharing the agent.
